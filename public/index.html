@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Race ⚛️</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Exo+2:wght@400;600;700&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --neon-blue:#00f5ff; --neon-green:#39ff14; --neon-pink:#ff2d9b;
+  --neon-yellow:#ffe600; --neon-orange:#ff6b00; --neon-purple:#bf5fff;
+  --deep:#05030f; --card-bg:rgba(10,5,32,0.88); --card-border:rgba(0,245,255,0.22);
+  --text:#e8f4ff; --correct:#39ff14; --wrong:#ff2d9b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Exo 2',sans-serif;background:var(--deep);color:var(--text);min-height:100vh;overflow-x:hidden;}
+[dir="rtl"] body,[dir="rtl"] .btn,[dir="rtl"] input,[dir="rtl"] textarea,[dir="rtl"] .section-title{font-family:'Tajawal',sans-serif!important;}
+[dir="rtl"] .result-name{text-align:right;}
+
+#sciCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.sci-float{position:fixed;font-size:1.3rem;opacity:0.1;pointer-events:none;z-index:0;animation:floatUp linear infinite;}
+@keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0}10%{opacity:.13}90%{opacity:.1}100%{transform:translateY(-10vh) rotate(360deg);opacity:0}}
+
+.screen{display:none;min-height:100vh;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* LANG TOGGLE */
+.lang-toggle{position:fixed;top:12px;right:14px;z-index:200;display:flex;background:rgba(0,0,0,0.5);border:1px solid var(--card-border);border-radius:50px;padding:3px;gap:3px;}
+.lang-btn{padding:.32rem .75rem;border:none;border-radius:50px;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;background:transparent;color:rgba(0,245,255,.55);}
+.lang-btn.active{background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));color:var(--deep);}
+
+/* HOME */
+#home{align-items:center;justify-content:center;text-align:center;gap:1.8rem;padding:2rem;}
+.logo{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:900;background:linear-gradient(90deg,var(--neon-blue),var(--neon-green),var(--neon-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200%;animation:gradShift 3s ease infinite;filter:drop-shadow(0 0 18px rgba(0,245,255,.5));}
+@keyframes gradShift{0%,100%{background-position:0%}50%{background-position:100%}}
+.logo-sub{font-size:.85rem;color:rgba(0,245,255,.4);letter-spacing:2px;margin-top:.3rem;}
+.home-buttons{display:flex;flex-direction:column;gap:.9rem;width:100%;max-width:290px;}
+.atom-wrap{position:relative;display:inline-block;padding:2.5rem 1.5rem 1rem;}
+.atom-ring{position:absolute;top:50%;left:50%;border:1px solid rgba(0,245,255,.16);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.atom-ring:nth-child(1){width:150px;height:150px;animation:spinRing 7s linear infinite;}
+.atom-ring:nth-child(2){width:210px;height:80px;animation:spinRing 5s linear infinite reverse;}
+.atom-ring:nth-child(3){width:80px;height:210px;animation:spinRing 9s linear infinite;}
+@keyframes spinRing{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* BUTTONS */
+.btn{padding:.88rem 1.8rem;border:none;border-radius:50px;font-family:'Exo 2',sans-serif;font-size:.98rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));color:var(--deep);box-shadow:0 0 16px rgba(0,245,255,.3);}
+.btn-primary:hover{box-shadow:0 0 28px rgba(0,245,255,.55);transform:translateY(-2px);}
+.btn-secondary{background:transparent;border:1.5px solid rgba(0,245,255,.3);color:var(--neon-blue);}
+.btn-secondary:hover{border-color:var(--neon-blue);box-shadow:0 0 12px rgba(0,245,255,.2);}
+.btn-success{background:linear-gradient(90deg,var(--neon-green),#00c896);color:var(--deep);box-shadow:0 0 16px rgba(57,255,20,.28);}
+.btn-success:hover{box-shadow:0 0 26px rgba(57,255,20,.5);transform:translateY(-2px);}
+.btn-danger{background:linear-gradient(90deg,var(--neon-pink),#c0003a);color:white;}
+.btn-sm{padding:.36rem .82rem;font-size:.8rem;}
+.btn-xs{padding:.26rem .6rem;font-size:.74rem;}
+
+/* INPUTS */
+.input-group{display:flex;flex-direction:column;gap:.36rem;width:100%;max-width:320px;}
+.input-group label{font-size:.78rem;color:rgba(0,245,255,.7);letter-spacing:.5px;}
+.input-group input,.input-group textarea{padding:.8rem 1.05rem;border-radius:12px;border:1.5px solid var(--card-border);background:rgba(0,245,255,.04);color:var(--text);font-family:'Exo 2',sans-serif;font-size:.95rem;outline:none;transition:border .2s,box-shadow .2s;}
+.input-group input:focus,.input-group textarea:focus{border-color:var(--neon-blue);box-shadow:0 0 9px rgba(0,245,255,.18);}
+.input-group textarea{resize:vertical;min-height:66px;}
+
+/* CARD */
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:1.2rem;width:100%;max-width:500px;backdrop-filter:blur(14px);}
+.section-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:var(--neon-blue);text-align:center;text-shadow:0 0 10px rgba(0,245,255,.45);}
+
+/* LOGIN */
+#login{align-items:center;justify-content:center;gap:1.4rem;padding:2rem;text-align:center;}
+.login-tabs{display:flex;background:rgba(0,245,255,.06);border:1px solid var(--card-border);border-radius:50px;padding:4px;gap:4px;}
+.tab-btn{flex:1;padding:.52rem 1.1rem;border:none;border-radius:50px;background:transparent;color:rgba(0,245,255,.6);font-family:'Exo 2',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.tab-btn.active{background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));color:var(--deep);}
+.login-form{display:flex;flex-direction:column;gap:.85rem;align-items:center;width:100%;}
+.error-msg{color:var(--neon-pink);font-size:.8rem;text-align:center;min-height:1.1rem;}
+
+/* TEACHER DASHBOARD */
+#teacher-setup{padding:1.1rem;gap:.95rem;align-items:center;}
+.teacher-nav{display:flex;align-items:center;justify-content:space-between;padding:.65rem 1.1rem;background:rgba(0,0,0,.45);border-bottom:1px solid rgba(0,245,255,.1);}
+.teacher-name{font-size:.8rem;color:rgba(0,245,255,.6);}
+
+/* FILE TABS */
+.file-tabs-wrap{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-bottom:.65rem;}
+.file-tab{padding:.32rem .75rem;border-radius:20px;border:1.5px solid rgba(0,245,255,.18);background:transparent;color:rgba(0,245,255,.6);font-size:.78rem;font-family:'Exo 2',sans-serif;cursor:pointer;transition:all .2s;}
+.file-tab.active{background:rgba(0,245,255,.12);border-color:var(--neon-blue);color:var(--neon-blue);}
+.file-tab-del{background:none;border:none;color:rgba(255,45,155,.5);cursor:pointer;font-size:.72rem;padding:0 0 0 3px;}
+
+.questions-list{display:flex;flex-direction:column;gap:.52rem;max-height:185px;overflow-y:auto;}
+.question-item{background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);border-radius:10px;padding:.6rem .85rem;display:flex;justify-content:space-between;align-items:flex-start;gap:.45rem;}
+.question-item .q-text{font-size:.83rem;flex:1;}
+.q-delete{background:rgba(255,45,155,.12);border:1px solid rgba(255,45,155,.22);color:var(--neon-pink);border-radius:6px;padding:.17rem .42rem;cursor:pointer;font-size:.75rem;}
+.room-code{font-family:'Orbitron',sans-serif;font-size:2.7rem;font-weight:900;color:var(--neon-yellow);letter-spacing:8px;text-shadow:0 0 17px rgba(255,230,0,.55);}
+.players-waiting{display:flex;flex-wrap:wrap;gap:.42rem;justify-content:center;min-height:28px;}
+.player-chip{background:rgba(57,255,20,.1);border:1px solid rgba(57,255,20,.26);border-radius:20px;padding:.23rem .68rem;font-size:.78rem;color:var(--neon-green);}
+
+/* STUDENT JOIN */
+#student-join{align-items:center;justify-content:center;gap:.95rem;padding:2rem;text-align:center;}
+
+/* AVATAR BUILDER */
+.avatar-builder{display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;max-width:340px;}
+.avatar-preview-wrap{position:relative;width:90px;height:90px;margin:0 auto;}
+.avatar-preview{width:90px;height:90px;border-radius:50%;background:rgba(0,245,255,.08);border:2px solid var(--card-border);display:flex;align-items:center;justify-content:center;font-size:2.8rem;position:relative;overflow:visible;}
+.avatar-accessory{position:absolute;font-size:1.6rem;pointer-events:none;line-height:1;}
+.acc-hat{top:-22px;left:50%;transform:translateX(-50%);}
+.acc-glasses{top:28px;left:50%;transform:translateX(-50%);}
+.acc-beard{bottom:-8px;left:50%;transform:translateX(-50%);font-size:1rem;}
+
+.acc-section{width:100%;}
+.acc-section-title{font-size:.75rem;color:rgba(0,245,255,.55);margin-bottom:.32rem;text-transform:uppercase;letter-spacing:.5px;}
+.acc-grid{display:flex;gap:.38rem;flex-wrap:wrap;justify-content:center;}
+.acc-btn{font-size:1.3rem;background:rgba(0,245,255,.04);border:1.5px solid rgba(0,245,255,.12);border-radius:10px;padding:.32rem .42rem;cursor:pointer;transition:all .18s;}
+.acc-btn:hover,.acc-btn.selected{border-color:var(--neon-blue);background:rgba(0,245,255,.1);transform:scale(1.1);}
+.acc-btn.none-btn{font-size:.72rem;padding:.32rem .55rem;color:rgba(0,245,255,.5);}
+
+.base-avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.42rem;max-width:310px;}
+.avatar-option{font-size:1.65rem;background:rgba(0,245,255,.04);border:1.5px solid rgba(0,245,255,.12);border-radius:10px;padding:.35rem;cursor:pointer;transition:all .18s;text-align:center;}
+.avatar-option:hover,.avatar-option.selected{border-color:var(--neon-blue);background:rgba(0,245,255,.1);transform:scale(1.1);}
+
+.color-grid{display:flex;gap:.42rem;justify-content:center;flex-wrap:wrap;}
+.color-option{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all .2s;}
+.color-option.selected{border-color:white;transform:scale(1.22);box-shadow:0 0 8px rgba(255,255,255,.4);}
+
+/* WAITING */
+#waiting{align-items:center;justify-content:center;gap:1.1rem;padding:2rem;text-align:center;}
+.waiting-anim{font-size:2.8rem;animation:pulse 1.5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 7px rgba(0,245,255,.4))}50%{transform:scale(1.15);filter:drop-shadow(0 0 18px rgba(0,245,255,.8))}}
+
+/* RACE */
+#race{display:none;flex-direction:column;height:100vh;overflow:hidden;}
+#race.active{display:flex;}
+
+.race-track{flex:1;position:relative;overflow:hidden;min-height:160px;}
+/* background layers */
+.sky-layer{position:absolute;top:0;left:0;right:0;height:42%;background:linear-gradient(180deg,#000814,#001a3a);}
+.grass-top{position:absolute;top:42%;left:0;right:0;height:5%;background:linear-gradient(180deg,#1a4a1a,#2d6b2d);box-shadow:0 0 10px rgba(57,255,20,.15);}
+.road-layer{position:absolute;top:47%;left:0;right:0;height:20%;background:linear-gradient(180deg,#1c1c1c,#2a2a2a);}
+.road-edge-t{position:absolute;top:47%;left:0;right:0;height:2px;background:rgba(255,255,255,.15);}
+.road-edge-b{position:absolute;top:67%;left:0;right:0;height:2px;background:rgba(255,255,255,.15);}
+.road-lane{position:absolute;top:56%;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,rgba(255,230,0,.5) 0,rgba(255,230,0,.5) 20px,transparent 20px,transparent 50px);animation:laneMove .35s linear infinite;box-shadow:0 0 5px rgba(255,230,0,.3);}
+@keyframes laneMove{from{background-position:0}to{background-position:-50px 0}}
+.grass-bot{position:absolute;top:67%;left:0;right:0;height:5%;background:linear-gradient(180deg,#2d6b2d,#1a4a1a);box-shadow:0 0 10px rgba(57,255,20,.15);}
+.ground-layer{position:absolute;top:72%;left:0;right:0;bottom:0;background:linear-gradient(180deg,#0a0a14,#050510);}
+.track-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,245,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.022) 1px,transparent 1px);background-size:36px 36px;animation:gridMove 1.8s linear infinite;}
+@keyframes gridMove{from{background-position:0 0}to{background-position:36px 36px}}
+.star-s{position:absolute;background:white;border-radius:50%;animation:twinkle ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.85}}
+.tree-obj{position:absolute;pointer-events:none;}
+.finish-line{position:absolute;right:6%;top:45%;bottom:30%;width:10px;background:repeating-linear-gradient(180deg,var(--neon-pink) 0,var(--neon-pink) 6px,white 6px,white 12px);border-radius:2px;box-shadow:0 0 14px rgba(255,45,155,.6);}
+.finish-flag{position:absolute;right:5.5%;top:41%;font-size:1.3rem;filter:drop-shadow(0 0 8px rgba(255,45,155,.8));}
+
+/* CAR */
+.racer{position:absolute;display:flex;flex-direction:column;align-items:center;}
+.car-wrap{position:relative;display:flex;align-items:center;justify-content:center;}
+.car-svg{width:56px;height:30px;}
+.driver-face{position:absolute;top:1px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none;}
+.driver-base{font-size:1rem;}
+.driver-hat{font-size:.8rem;margin-bottom:-4px;}
+.driver-glasses{font-size:.65rem;position:absolute;top:12px;}
+.exhaust{position:absolute;right:100%;top:50%;transform:translateY(-50%);display:flex;gap:2px;pointer-events:none;}
+.exhaust-puff{width:5px;height:5px;background:rgba(200,200,255,.28);border-radius:50%;animation:puffA .7s ease-out infinite;}
+.exhaust-puff:nth-child(2){animation-delay:.22s;width:4px;height:4px;}
+.exhaust-puff:nth-child(3){animation-delay:.44s;width:3px;height:3px;}
+@keyframes puffA{0%{opacity:.45;transform:scale(1)}100%{opacity:0;transform:scale(2.2) translateX(-10px)}}
+.racer-label{font-size:.54rem;background:rgba(0,0,0,.78);padding:1px 5px;border-radius:4px;white-space:nowrap;font-family:'Exo 2',sans-serif;font-weight:700;margin-top:1px;}
+
+/* QUESTION PANEL */
+.question-panel{background:rgba(3,2,12,.97);padding:.85rem 1rem;border-top:1px solid rgba(0,245,255,.18);backdrop-filter:blur(20px);}
+.question-text{font-size:.95rem;font-weight:700;color:var(--neon-yellow);margin-bottom:.62rem;text-align:center;text-shadow:0 0 8px rgba(255,230,0,.35);}
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
+.answer-btn{padding:.6rem .42rem;border-radius:10px;border:1.5px solid rgba(0,245,255,.13);background:rgba(0,245,255,.04);color:var(--text);font-family:'Exo 2',sans-serif;font-size:.85rem;cursor:pointer;transition:all .2s;text-align:center;}
+.answer-btn:hover{border-color:var(--neon-blue);background:rgba(0,245,255,.09);transform:translateY(-1px);}
+.answer-btn.correct{background:rgba(57,255,20,.18);border-color:var(--neon-green);color:var(--neon-green);}
+.answer-btn.wrong{background:rgba(255,45,155,.18);border-color:var(--neon-pink);color:var(--neon-pink);}
+.answer-btn:disabled{cursor:default;transform:none;}
+.feedback-msg{text-align:center;font-size:.92rem;font-weight:700;padding:.36rem;margin-top:.36rem;}
+.feedback-msg.correct{color:var(--neon-green);text-shadow:0 0 8px rgba(57,255,20,.42);}
+.feedback-msg.wrong{color:var(--neon-pink);text-shadow:0 0 8px rgba(255,45,155,.42);}
+.progress-bar-wrap{background:rgba(255,255,255,.07);border-radius:10px;height:5px;margin-bottom:.36rem;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));border-radius:10px;transition:width .5s;box-shadow:0 0 7px rgba(0,245,255,.35);}
+.q-counter{font-size:.74rem;color:rgba(0,245,255,.52);text-align:center;margin-bottom:.36rem;font-family:'Orbitron',sans-serif;}
+.timer-bar-wrap{background:rgba(255,255,255,.06);border-radius:10px;height:4px;margin-top:.36rem;overflow:hidden;}
+.timer-bar{height:100%;background:linear-gradient(90deg,var(--neon-green),var(--neon-yellow),var(--neon-pink));border-radius:10px;transition:width 1s linear;}
+
+/* RESULTS */
+#results{align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;}
+.results-title{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 17px rgba(255,230,0,.52);}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.52rem;margin:.4rem 0;}
+.podium-place{display:flex;flex-direction:column;align-items:center;gap:.25rem;}
+.podium-avatar-big{font-size:2rem;}
+.podium-name{font-size:.74rem;color:rgba(255,255,255,.8);}
+.podium-block{width:64px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;}
+.podium-place:nth-child(1) .podium-block{height:70px;background:linear-gradient(#aaa,#666);box-shadow:0 0 12px rgba(192,192,192,.32);}
+.podium-place:nth-child(2) .podium-block{height:98px;background:linear-gradient(var(--neon-yellow),#cc9900);box-shadow:0 0 17px rgba(255,230,0,.42);}
+.podium-place:nth-child(3) .podium-block{height:54px;background:linear-gradient(#CD7F32,#8B4513);box-shadow:0 0 10px rgba(205,127,50,.32);}
+.results-list{width:100%;max-width:360px;display:flex;flex-direction:column;gap:.4rem;}
+.result-row{display:flex;align-items:center;gap:.62rem;background:rgba(0,245,255,.04);border:1px solid rgba(0,245,255,.1);border-radius:10px;padding:.56rem .9rem;}
+.result-rank{font-size:.92rem;font-weight:700;color:var(--neon-yellow);width:26px;}
+.result-avatar-cell{font-size:1.2rem;}
+.result-name{flex:1;text-align:left;}
+.result-score{color:var(--neon-green);font-weight:700;font-size:.84rem;}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.overlay-box{background:rgba(5,3,22,.98);border:1px solid rgba(0,245,255,.22);border-radius:20px;padding:1.6rem;text-align:center;max-width:370px;width:90%;display:flex;flex-direction:column;gap:.75rem;max-height:90vh;overflow-y:auto;}
+.overlay-title{font-family:'Orbitron',sans-serif;font-size:1.05rem;font-weight:700;color:var(--neon-blue);}
+.add-q-form{display:flex;flex-direction:column;gap:.6rem;width:100%;}
+.answer-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.36rem;}
+.answer-input-wrap{display:flex;flex-direction:column;gap:.17rem;}
+.answer-input-wrap label{font-size:.67rem;color:rgba(0,245,255,.55);}
+.answer-input-wrap input{padding:.5rem .72rem;border-radius:8px;border:1.5px solid rgba(0,245,255,.13);background:rgba(0,245,255,.04);color:var(--text);font-family:'Exo 2',sans-serif;font-size:.8rem;outline:none;}
+.answer-input-wrap input:focus{border-color:var(--neon-blue);}
+.answer-input-wrap.correct-answer input{border-color:rgba(57,255,20,.36);}
+
+/* TOAST */
+.toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(3,2,20,.97);border:1px solid rgba(0,245,255,.28);color:var(--neon-blue);padding:.68rem 1.3rem;border-radius:50px;font-size:.84rem;font-weight:700;z-index:999;transition:transform .3s;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.confetti-piece{position:fixed;width:9px;height:9px;top:-10px;animation:confettiFall linear forwards;border-radius:2px;}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+@media(max-width:400px){.logo{font-size:1.85rem;}.answers-grid{grid-template-columns:1fr;}.car-svg{width:46px;height:25px;}}
+</style>
+</head>
+<body>
+
+<script src="/socket.io/socket.io.js"></script>
+<canvas id="sciCanvas"></canvas>
+<div id="floatingIcons"></div>
+<div class="toast" id="toast"></div>
+
+<!-- LANG TOGGLE -->
+<div class="lang-toggle">
+  <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" id="btnAR" onclick="setLang('ar')">عر</button>
+</div>
+
+<!-- OVERLAY: Add Question -->
+<div class="overlay" id="addQOverlay">
+  <div class="overlay-box">
+    <div class="overlay-title" data-t="addQ">⚗️ Add Question</div>
+    <div class="add-q-form">
+      <div class="input-group" style="max-width:100%">
+        <label data-t="qLabel">Question Text</label>
+        <textarea id="qText" data-placeholder-t="qPh"></textarea>
+      </div>
+      <div class="answer-inputs">
+        <div class="answer-input-wrap correct-answer">
+          <label data-t="ans1L">✅ Correct Answer</label>
+          <input type="text" id="ans1" data-placeholder-t="ans1Ph">
+        </div>
+        <div class="answer-input-wrap">
+          <label data-t="ans2L">❌ Wrong 1</label>
+          <input type="text" id="ans2" data-placeholder-t="ans2Ph">
+        </div>
+        <div class="answer-input-wrap">
+          <label data-t="ans3L">❌ Wrong 2</label>
+          <input type="text" id="ans3" data-placeholder-t="ans3Ph">
+        </div>
+        <div class="answer-input-wrap">
+          <label data-t="ans4L">❌ Wrong 3</label>
+          <input type="text" id="ans4" data-placeholder-t="ans4Ph">
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <button class="btn btn-success" style="flex:1" onclick="saveQuestion()" data-t="saveBtn">Save ✅</button>
+        <button class="btn btn-secondary" style="flex:1" onclick="closeAddQ()" data-t="cancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY: New File -->
+<div class="overlay" id="newFileOverlay">
+  <div class="overlay-box">
+    <div class="overlay-title" data-t="newFile">📁 New Question Set</div>
+    <div class="input-group" style="max-width:100%">
+      <label data-t="fileNameL">Set Name</label>
+      <input type="text" id="newFileName" data-placeholder-t="fileNamePh">
+    </div>
+    <div style="display:flex;gap:.5rem;">
+      <button class="btn btn-success" style="flex:1" onclick="createFile()" data-t="createBtn">Create</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="closeNewFile()" data-t="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen active" id="home">
+  <div class="atom-wrap">
+    <div class="atom-ring"></div><div class="atom-ring"></div><div class="atom-ring"></div>
+    <div style="position:relative;z-index:2;">
+      <div class="logo">⚛ SCIENCE RACE</div>
+      <div class="logo-sub" data-t="homeSub">INTERACTIVE LEARNING GAME</div>
+    </div>
+  </div>
+  <div class="home-buttons">
+    <button class="btn btn-primary" onclick="handleTeacherBtn()" data-t="teacherBtn">👨‍🏫 Teacher Login</button>
+    <button class="btn btn-secondary" onclick="showScreen('student-join')" data-t="studentBtn">🎓 Join as Student</button>
+  </div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div class="screen" id="login" style="align-items:center;justify-content:center;gap:1.4rem;padding:2rem;text-align:center;">
+  <div class="section-title" data-t="portalTitle">🔐 Teacher Portal</div>
+  <div class="login-tabs">
+    <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')" data-t="signIn">Sign In</button>
+    <button class="tab-btn" id="tabRegister" onclick="switchTab('register')" data-t="register">Register</button>
+  </div>
+  <div class="card" style="max-width:330px;">
+    <div class="login-form" id="loginForm">
+      <div class="input-group"><label data-t="emailL">EMAIL</label><input type="email" id="loginEmail" data-placeholder-t="emailPh"></div>
+      <div class="input-group"><label data-t="passL">PASSWORD</label><input type="password" id="loginPass" data-placeholder-t="passPh"></div>
+      <div class="error-msg" id="loginError"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()" data-t="signInBtn">Sign In →</button>
+    </div>
+    <div class="login-form" id="registerForm" style="display:none;">
+      <div class="input-group"><label data-t="nameL">YOUR NAME</label><input type="text" id="regName" data-placeholder-t="namePh"></div>
+      <div class="input-group"><label data-t="emailL">EMAIL</label><input type="email" id="regEmail" data-placeholder-t="emailPh"></div>
+      <div class="input-group"><label data-t="passL">PASSWORD</label><input type="password" id="regPass" data-placeholder-t="passPh"></div>
+      <div class="error-msg" id="registerError"></div>
+      <button class="btn btn-success" style="width:100%" onclick="doRegister()" data-t="createAccBtn">Create Account →</button>
+    </div>
+  </div>
+  <button class="btn btn-secondary btn-sm" onclick="showScreen('home')" data-t="backBtn">← Back</button>
+</div>
+
+<!-- ===== TEACHER SETUP ===== -->
+<div class="screen" id="teacher-setup">
+  <div class="teacher-nav">
+    <div class="teacher-name" id="teacherNameDisplay">👨‍🏫 Teacher</div>
+    <div style="display:flex;gap:.45rem;">
+      <button class="btn btn-secondary btn-xs" onclick="doLogout()" data-t="logoutBtn">Logout</button>
+    </div>
+  </div>
+  <div style="padding:1rem;gap:.9rem;display:flex;flex-direction:column;align-items:center;flex:1;overflow-y:auto;">
+    <!-- File tabs -->
+    <div class="card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+        <div style="font-weight:700;color:var(--neon-blue);font-size:.88rem;" data-t="qSets">📁 Question Sets</div>
+        <button class="btn btn-primary btn-xs" onclick="openNewFile()" data-t="newSetBtn">+ New Set</button>
+      </div>
+      <div class="file-tabs-wrap" id="fileTabs">
+        <div style="color:rgba(255,255,255,.2);font-size:.8rem;" data-t="noSets">No sets yet</div>
+      </div>
+    </div>
+    <!-- Questions -->
+    <div class="card" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem;">
+        <div style="font-weight:700;color:var(--neon-blue);font-size:.86rem;" id="qlTitle">Questions (0)</div>
+        <button class="btn btn-primary btn-xs" onclick="openAddQ()" data-t="addQBtn">⚗️ Add</button>
+      </div>
+      <div class="questions-list" id="questionsList">
+        <div style="color:rgba(255,255,255,.2);text-align:center;padding:.75rem;font-size:.82rem;" data-t="noQs">Select a set or create one</div>
+      </div>
+    </div>
+    <!-- Room -->
+    <div class="card" style="max-width:480px;">
+      <div style="text-align:center;margin-bottom:.45rem;">
+        <div style="font-size:.78rem;color:rgba(0,245,255,.5);" data-t="roomCodeL">ROOM CODE</div>
+        <div class="room-code" id="roomCode">----</div>
+        <div style="font-size:.73rem;color:rgba(255,255,255,.28);" data-t="shareCode">Share this code with your students</div>
+      </div>
+      <div style="margin-top:.6rem;">
+        <div style="font-size:.78rem;color:rgba(0,245,255,.42);margin-bottom:.36rem;text-align:center;" data-t="waitingL">Waiting Students:</div>
+        <div class="players-waiting" id="waitingPlayers"><div style="color:rgba(255,255,255,.2);font-size:.8rem;" data-t="noStudents">No students yet</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:.65rem;width:100%;max-width:480px;">
+      <button class="btn btn-success" style="flex:1" onclick="startGame()" data-t="startBtn">🚀 Start Race!</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="showScreen('home')" data-t="backBtn">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STUDENT JOIN ===== -->
+<div class="screen" id="student-join" style="align-items:center;justify-content:center;gap:.9rem;padding:1.5rem 1rem;text-align:center;">
+  <div class="section-title" data-t="joinTitle">🎓 Join the Race</div>
+  <div class="input-group">
+    <label data-t="codeL">ROOM CODE</label>
+    <input type="text" id="joinCode" maxlength="4" style="text-align:center;font-size:1.35rem;letter-spacing:6px;font-weight:900;font-family:'Orbitron',sans-serif;" data-placeholder-t="codePh">
+  </div>
+  <div class="input-group">
+    <label data-t="yourNameL">YOUR NAME</label>
+    <input type="text" id="studentName" maxlength="12" data-placeholder-t="yourNamePh">
+  </div>
+
+  <!-- Avatar builder -->
+  <div class="avatar-builder">
+    <div style="font-size:.78rem;color:rgba(0,245,255,.55);" data-t="buildChar">BUILD YOUR CHARACTER</div>
+    <!-- Preview -->
+    <div class="avatar-preview-wrap">
+      <div class="avatar-preview" id="avatarPreview">
+        <span id="previewBase">🐯</span>
+        <span class="avatar-accessory acc-hat" id="previewHat"></span>
+        <span class="avatar-accessory acc-glasses" id="previewGlasses"></span>
+        <span class="avatar-accessory acc-beard" id="previewBeard"></span>
+      </div>
+    </div>
+    <!-- Base face -->
+    <div class="acc-section">
+      <div class="acc-section-title" data-t="faceL">Face</div>
+      <div class="base-avatar-grid" id="avatarGrid"></div>
+    </div>
+    <!-- Hats -->
+    <div class="acc-section">
+      <div class="acc-section-title" data-t="hatL">Hat / Headwear</div>
+      <div class="acc-grid" id="hatGrid"></div>
+    </div>
+    <!-- Glasses -->
+    <div class="acc-section">
+      <div class="acc-section-title" data-t="glassesL">Glasses / Face</div>
+      <div class="acc-grid" id="glassesGrid"></div>
+    </div>
+    <!-- Extras -->
+    <div class="acc-section">
+      <div class="acc-section-title" data-t="extraL">Extras</div>
+      <div class="acc-grid" id="extraGrid"></div>
+    </div>
+    <!-- Car color -->
+    <div class="acc-section">
+      <div class="acc-section-title" data-t="carColorL">Car Color</div>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:.65rem;width:100%;max-width:295px;">
+    <button class="btn btn-primary" style="flex:1" onclick="joinGame()" data-t="joinBtn">Join Race 🏁</button>
+    <button class="btn btn-secondary" style="flex:1" onclick="showScreen('home')" data-t="backBtn">← Back</button>
+  </div>
+</div>
+
+<!-- ===== WAITING ===== -->
+<div class="screen" id="waiting" style="align-items:center;justify-content:center;gap:1.1rem;padding:2rem;text-align:center;">
+  <div class="waiting-anim">🔬</div>
+  <div class="section-title" data-t="waitTitle">Waiting for teacher...</div>
+  <div style="color:rgba(0,245,255,.42);font-size:.86rem;" data-t="waitSub">The race will start soon!</div>
+  <div id="myCarPreview" style="font-size:2.2rem;"></div>
+  <div class="players-waiting" id="waitingPlayersStudent" style="max-width:300px;"></div>
+</div>
+
+<!-- ===== RACE ===== -->
+<div class="screen" id="race">
+  <div class="race-track" id="raceTrack">
+    <div class="sky-layer" id="skyLayer"></div>
+    <div class="grass-top"></div>
+    <div class="road-layer"></div>
+    <div class="road-edge-t"></div>
+    <div class="road-lane"></div>
+    <div class="road-edge-b"></div>
+    <div class="grass-bot"></div>
+    <div class="ground-layer"></div>
+    <div class="track-grid"></div>
+    <div class="finish-line"></div>
+    <div class="finish-flag">🏁</div>
+  </div>
+  <div class="question-panel">
+    <div class="q-counter" id="qCounter">Q 1 / 5</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="question-text" id="questionText">Loading...</div>
+    <div class="answers-grid" id="answersGrid"></div>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar" style="width:100%"></div></div>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div class="screen" id="results" style="align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center;">
+  <div class="results-title" data-t="resultsTitle">🏆 RACE RESULTS</div>
+  <div class="podium" id="podium"></div>
+  <div class="results-list" id="resultsList"></div>
+  <button class="btn btn-primary" style="margin-top:.5rem;width:100%;max-width:290px;" onclick="resetGame()" data-t="newRaceBtn">🔄 New Race</button>
+</div>
+
+<script>
+// ====== TRANSLATIONS ======
+const T = {
+  en:{
+    homeSub:"INTERACTIVE LEARNING GAME",teacherBtn:"👨‍🏫 Teacher Login",studentBtn:"🎓 Join as Student",
+    portalTitle:"🔐 Teacher Portal",signIn:"Sign In",register:"Register",
+    emailL:"EMAIL",passL:"PASSWORD",nameL:"YOUR NAME",emailPh:"teacher@school.com",passPh:"Enter password",namePh:"Mr. Smith",
+    signInBtn:"Sign In →",createAccBtn:"Create Account →",logoutBtn:"Logout",backBtn:"← Back",
+    qSets:"📁 Question Sets",newSetBtn:"+ New Set",noSets:"No sets yet",
+    addQBtn:"⚗️ Add",qlTitle:"Questions",noQs:"Select a set or create one",
+    roomCodeL:"ROOM CODE",shareCode:"Share this code with your students",
+    waitingL:"Waiting Students:",noStudents:"No students yet",
+    startBtn:"🚀 Start Race!",
+    joinTitle:"🎓 Join the Race",codeL:"ROOM CODE",codePh:"Enter code",yourNameL:"YOUR NAME",yourNamePh:"Enter your name",
+    buildChar:"BUILD YOUR CHARACTER",faceL:"Face",hatL:"Hat / Headwear",glassesL:"Glasses / Face",extraL:"Extras",carColorL:"Car Color",
+    joinBtn:"Join Race 🏁",waitTitle:"Waiting for teacher...",waitSub:"The race will start soon!",
+    resultsTitle:"🏆 RACE RESULTS",newRaceBtn:"🔄 New Race",
+    addQ:"⚗️ Add Question",qLabel:"Question Text",qPh:"Type your question here...",
+    ans1L:"✅ Correct Answer",ans2L:"❌ Wrong 1",ans3L:"❌ Wrong 2",ans4L:"❌ Wrong 3",
+    ans1Ph:"Correct answer",ans2Ph:"Wrong answer",ans3Ph:"Wrong answer",ans4Ph:"Wrong answer",
+    saveBtn:"Save ✅",cancelBtn:"Cancel",
+    newFile:"📁 New Question Set",fileNameL:"Set Name",fileNamePh:"e.g. Chapter 1",createBtn:"Create",
+    correctFb:"✅ Correct! Speeding up!",wrongFb:"❌ Wrong! Moving to next...",
+    qCounterT:"Q {n} / {t}",pts:"pts",
+    wrongPass:"Wrong email or password",fillAll:"Please fill all fields",shortPass:"Password too short (min 4)",emailTaken:"Email already registered",
+    added:"✅ Question saved!",setCreated:"📁 Set created!",joined:"✅ Joined the room!",wrongCode:"⚠️ Wrong code! Try: ",enterName:"⚠️ Enter your name",enterCode:"⚠️ Enter room code",addQ2:"⚠️ Add at least one question",
+    welcomeBack:"👋 Welcome back, ",loggedOut:"👋 Logged out",
+    selectSet:"⚠️ Select or create a question set first",
+  },
+  ar:{
+    homeSub:"لعبة تعليمية تفاعلية",teacherBtn:"👨‍🏫 دخول المعلم",studentBtn:"🎓 انضم كطالب",
+    portalTitle:"🔐 بوابة المعلم",signIn:"تسجيل الدخول",register:"إنشاء حساب",
+    emailL:"البريد الإلكتروني",passL:"كلمة المرور",nameL:"اسمك",emailPh:"teacher@school.com",passPh:"أدخل كلمة المرور",namePh:"الأستاذ محمد",
+    signInBtn:"دخول ←",createAccBtn:"إنشاء الحساب ←",logoutBtn:"خروج",backBtn:"← رجوع",
+    qSets:"📁 مجموعات الأسئلة",newSetBtn:"+ مجموعة جديدة",noSets:"لا توجد مجموعات بعد",
+    addQBtn:"⚗️ إضافة",qlTitle:"الأسئلة",noQs:"اختر مجموعة أو أنشئ واحدة",
+    roomCodeL:"كود الغرفة",shareCode:"شارك هذا الكود مع طلابك",
+    waitingL:"الطلاب المنتظرون:",noStudents:"لا يوجد طلاب بعد",
+    startBtn:"🚀 ابدأ السباق!",
+    joinTitle:"🎓 انضم للسباق",codeL:"كود الغرفة",codePh:"أدخل الكود",yourNameL:"اسمك",yourNamePh:"اكتب اسمك",
+    buildChar:"صمّم شخصيتك",faceL:"الوجه",hatL:"الغطاء / الرأس",glassesL:"النظارة / الوجه",extraL:"إضافات",carColorL:"لون السيارة",
+    joinBtn:"انضم 🏁",waitTitle:"في انتظار المعلم...",waitSub:"ستبدأ اللعبة قريباً!",
+    resultsTitle:"🏆 النتائج النهائية",newRaceBtn:"🔄 سباق جديد",
+    addQ:"⚗️ إضافة سؤال",qLabel:"نص السؤال",qPh:"اكتب سؤالك هنا...",
+    ans1L:"✅ الجواب الصحيح",ans2L:"❌ خطأ 1",ans3L:"❌ خطأ 2",ans4L:"❌ خطأ 3",
+    ans1Ph:"الجواب الصحيح",ans2Ph:"جواب خطأ",ans3Ph:"جواب خطأ",ans4Ph:"جواب خطأ",
+    saveBtn:"حفظ ✅",cancelBtn:"إلغاء",
+    newFile:"📁 مجموعة أسئلة جديدة",fileNameL:"اسم المجموعة",fileNamePh:"مثل: الفصل الأول",createBtn:"إنشاء",
+    correctFb:"✅ إجابة صحيحة! تقدمت للأمام!",wrongFb:"❌ خطأ! انتقل للسؤال التالي",
+    qCounterT:"س {n} / {t}",pts:"نقطة",
+    wrongPass:"البريد أو كلمة المرور خاطئة",fillAll:"يرجى ملء جميع الحقول",shortPass:"كلمة المرور قصيرة (4 على الأقل)",emailTaken:"البريد مسجل مسبقاً",
+    added:"✅ تم حفظ السؤال!",setCreated:"📁 تم إنشاء المجموعة!",joined:"✅ انضممت للغرفة!",wrongCode:"⚠️ كود خاطئ! جرب: ",enterName:"⚠️ أدخل اسمك",enterCode:"⚠️ أدخل كود الغرفة",addQ2:"⚠️ أضف سؤالاً واحداً على الأقل",
+    welcomeBack:"👋 أهلاً، ",loggedOut:"👋 تم تسجيل الخروج",
+    selectSet:"⚠️ اختر مجموعة أسئلة أو أنشئ واحدة",
+  }
+};
+let lang='en';
+function t(k){return(T[lang][k]||T['en'][k]||k);}
+function setLang(l){
+  lang=l;
+  const root=document.getElementById('htmlRoot');
+  root.setAttribute('lang',l);
+  root.setAttribute('dir',l==='ar'?'rtl':'ltr');
+  document.getElementById('btnEN').classList.toggle('active',l==='en');
+  document.getElementById('btnAR').classList.toggle('active',l==='ar');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t);});
+  document.querySelectorAll('[data-placeholder-t]').forEach(el=>{el.placeholder=t(el.dataset.placeholderT);});
+}
+
+// ====== SCIENCE BG ======
+const canvas=document.getElementById('sciCanvas'),ctx=canvas.getContext('2d');
+let W,H,parts=[];
+const PC=['#00f5ff','#39ff14','#ff2d9b','#ffe600','#ff6b00','#bf5fff'];
+function hexA(h,a){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+function resizeCv(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+function mkParts(){parts=[];const n=Math.floor(W*H/15000);for(let i=0;i<n;i++)parts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.36,vy:(Math.random()-.5)*.36,r:Math.random()*2+1,c:PC[~~(Math.random()*PC.length)],sym:['H','O','C','N','⚛','π','∑','∆','λ','√'][~~(Math.random()*10)],isSym:Math.random()>.72,p:Math.random()*Math.PI*2});}
+function drawBg(){ctx.clearRect(0,0,W,H);for(let i=0;i<parts.length;i++){for(let j=i+1;j<parts.length;j++){const dx=parts[i].x-parts[j].x,dy=parts[i].y-parts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<105){ctx.beginPath();ctx.strokeStyle=`rgba(0,245,255,${.05*(1-d/105)})`;ctx.lineWidth=.5;ctx.moveTo(parts[i].x,parts[i].y);ctx.lineTo(parts[j].x,parts[j].y);ctx.stroke();}}}parts.forEach(p=>{p.p+=.017;const g=(Math.sin(p.p)+1)/2;if(p.isSym){ctx.font=`${p.r*4.5}px Orbitron,monospace`;ctx.fillStyle=hexA(p.c,.07+g*.06);ctx.fillText(p.sym,p.x,p.y);}else{ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+g*.28),0,Math.PI*2);ctx.fillStyle=hexA(p.c,.13+g*.09);ctx.shadowBlur=6*g;ctx.shadowColor=p.c;ctx.fill();ctx.shadowBlur=0;}p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;});}
+function animBg(){drawBg();requestAnimationFrame(animBg);}
+window.addEventListener('resize',()=>{resizeCv();mkParts();});
+resizeCv();mkParts();animBg();
+(function(){const icons=['🔬','🧪','⚗️','🧬','⚛️','🔭','🧲','💡','📡','🌡️'];const c=document.getElementById('floatingIcons');for(let i=0;i<10;i++){const e=document.createElement('div');e.className='sci-float';e.textContent=icons[~~(Math.random()*icons.length)];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(14+Math.random()*18)+'s';e.style.animationDelay=(Math.random()*14)+'s';c.appendChild(e);}})();
+
+// ====== SOCKET.IO ======
+const socket = io();
+
+socket.on('connect', () => console.log('✅ Connected to server'));
+socket.on('disconnect', () => showToast('⚠️ Disconnected from server'));
+
+// Room created
+socket.on('roomCreated', (code) => {
+  document.getElementById('roomCode').textContent = code;
+  showToast('✅ Room ready: ' + code);
+});
+
+// Players updated
+socket.on('playerJoined', (players) => { renderWaitingTeacher(players); });
+socket.on('playersUpdated', (players) => { renderWaitingTeacher(players); renderWaitingStudent(players); });
+
+// Join responses
+socket.on('joinedRoom', ({code, players}) => {
+  document.getElementById('myCarPreview').innerHTML = buildCarHTML({base:selBase,hat:selHat,glasses:selGlasses,extra:selExtra,color:selColor});
+  renderWaitingStudent(players);
+  showScreen('waiting');
+  showToast(t('joined'));
+});
+socket.on('joinError', (errKey) => {
+  const msgs = {wrongCode: t('wrongCode'), gameStarted: '⚠️ Game already started'};
+  showToast(msgs[errKey] || '⚠️ ' + errKey);
+});
+
+// Game started
+socket.on('gameStarted', ({players: pl}) => {
+  players = pl;
+  buildRaceTrack();
+  showScreen('race');
+});
+
+// New question
+socket.on('newQuestion', ({question, answers, number, total}) => {
+  answered = false;
+  const ctr = t('qCounterT').replace('{n}', number).replace('{t}', total);
+  document.getElementById('qCounter').textContent = ctr;
+  document.getElementById('progressBar').style.width = ((number-1)/total*100) + '%';
+  document.getElementById('questionText').textContent = question;
+  document.getElementById('feedbackMsg').textContent = '';
+  const grid = document.getElementById('answersGrid'); grid.innerHTML = '';
+  answers.forEach(ans => {
+    const btn = document.createElement('button'); btn.className = 'answer-btn'; btn.textContent = ans;
+    btn.onclick = () => clientAnswer(ans, btn);
+    grid.appendChild(btn);
+  });
+  startTimer(15);
+});
+
+socket.on('questionTimeUp', () => {
+  clearInterval(timerInterval);
+  document.getElementById('timerBar').style.width = '0%';
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('feedbackMsg');
+  fb.textContent = lang === 'ar' ? '⏰ انتهى الوقت!' : '⏰ Time up!';
+  fb.className = 'feedback-msg wrong';
+});
+
+// Answer result
+socket.on('answerResult', ({correct, correctAnswer}) => {
+  document.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.disabled = true;
+    if(btn.textContent === correctAnswer) btn.classList.add('correct');
+  });
+  const fb = document.getElementById('feedbackMsg');
+  if(correct){fb.textContent=t('correctFb');fb.className='feedback-msg correct';}
+  else{fb.textContent=t('wrongFb');fb.className='feedback-msg wrong';}
+});
+
+// Positions updated
+socket.on('positionsUpdated', (updatedPlayers) => {
+  updatedPlayers.forEach((p, i) => {
+    const racer = document.getElementById('racer-' + p.id);
+    if(racer){ const pct = 5+(p.position/100)*78; racer.style.left = pct+'%'; }
+  });
+});
+
+// Game over
+socket.on('gameOver', (sorted) => {
+  clearInterval(timerInterval);
+  showScreen('results'); launchConfetti();
+  const order=[sorted[1],sorted[0],sorted[2]].filter(Boolean);
+  const heights=['70px','98px','54px'],medals=['🥈','🥇','🥉'];
+  document.getElementById('podium').innerHTML=order.map((p,i)=>`
+    <div class="podium-place">
+      <div class="podium-avatar-big">${p.base}${p.hat||''}</div>
+      <div class="podium-name">${p.name}</div>
+      <div class="podium-block" style="height:${heights[i]}">${medals[i]}</div>
+    </div>`).join('');
+  document.getElementById('resultsList').innerHTML=sorted.map((p,i)=>`
+    <div class="result-row">
+      <div class="result-rank">${['🥇','🥈','🥉','4th','5th','6th','7th','8th'][i]||i+1}</div>
+      <div class="result-avatar-cell">${p.base}${p.hat||''}</div>
+      <div class="result-name">${p.name}</div>
+      <div class="result-score">${p.score} ${t('pts')}</div>
+    </div>`).join('');
+});
+
+socket.on('teacherLeft', () => { showToast('👨‍🏫 Teacher disconnected'); showScreen('home'); });
+socket.on('gameError', (msg) => showToast('⚠️ ' + msg));
+
+// ====== STORAGE ======
+function getUsers(){return JSON.parse(localStorage.getItem('sr_users')||'{}');}
+function saveUsers(u){localStorage.setItem('sr_users',JSON.stringify(u));}
+function getSession(){return JSON.parse(localStorage.getItem('sr_session')||'null');}
+function setSession(u){localStorage.setItem('sr_session',JSON.stringify(u));}
+function clearSession(){localStorage.removeItem('sr_session');}
+function getUserFiles(email){return JSON.parse(localStorage.getItem('sr_files_'+email)||'{}');}
+function saveUserFiles(email,files){localStorage.setItem('sr_files_'+email,JSON.stringify(files));}
+
+// ====== GAME STATE ======
+const CAR_COLORS=['#00f5ff','#39ff14','#ff2d9b','#ffe600','#ff6b00','#bf5fff','#FF6B6B','#4ECDC4'];
+const BASE_AVATARS=['😎','🤩','😤','😁','🥸','🤓','😈','👾','🤖','👻','🦊','🐯'];
+const HATS=['🎩','🧢','👒','⛑️','🪖','👑','🎓','🧣','🧤','🤠',
+  // Arabic headwear
+  '🪔','🧕'];
+const HATS_LABELS=['Top Hat','Cap','Hat','Helmet','Military','Crown','Grad','Scarf','Mitten','Cowboy','Kufiya','Hijab'];
+const GLASSES=['👓','🕶️','🥽','🧐','😷','🤿'];
+const EXTRAS=['🎀','🎸','🏆','⚡','🔥','💫','🌟','🎯'];
+
+let selBase='😎', selHat='', selGlasses='', selExtra='', selColor=CAR_COLORS[0];
+let currentUser=null, currentFileKey=null;
+let questions=[], players=[], myPlayer=null, currentQ=0, answered=false, timerInterval=null;
+// Continuous movement
+let racerPositions=[], racerSpeeds=[], racerMoveInterval=null;
+const BASE_SPEED=0.08; // % per tick
+const TICK_MS=50;
+
+// ====== INIT ======
+function init(){
+  buildAvatarGrids();
+  buildColorGrid();
+  addStarsToSky();
+  addTrees();
+  setLang('en');
+  const s=getSession();
+  if(s){currentUser=s;}
+}
+
+function buildAvatarGrids(){
+  // Base faces
+  const ag=document.getElementById('avatarGrid');ag.innerHTML='';
+  BASE_AVATARS.forEach((av,i)=>{
+    const el=document.createElement('div');el.className='avatar-option'+(i===0?' selected':'');el.textContent=av;
+    el.onclick=()=>{document.querySelectorAll('.avatar-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');selBase=av;updatePreview();};
+    ag.appendChild(el);
+  });
+  // Hats
+  const hg=document.getElementById('hatGrid');hg.innerHTML='';
+  const noneH=document.createElement('button');noneH.className='acc-btn none-btn selected';noneH.textContent='✕';noneH.dataset.val='';
+  noneH.onclick=()=>setAcc('hat','',noneH);hg.appendChild(noneH);
+  HATS.forEach(h=>{
+    const el=document.createElement('button');el.className='acc-btn';el.textContent=h;el.dataset.val=h;
+    el.onclick=()=>setAcc('hat',h,el);hg.appendChild(el);
+  });
+  // Glasses
+  const gg=document.getElementById('glassesGrid');gg.innerHTML='';
+  const noneG=document.createElement('button');noneG.className='acc-btn none-btn selected';noneG.textContent='✕';noneG.dataset.val='';
+  noneG.onclick=()=>setAcc('glasses','',noneG);gg.appendChild(noneG);
+  GLASSES.forEach(g=>{
+    const el=document.createElement('button');el.className='acc-btn';el.textContent=g;el.dataset.val=g;
+    el.onclick=()=>setAcc('glasses',g,el);gg.appendChild(el);
+  });
+  // Extras
+  const eg=document.getElementById('extraGrid');eg.innerHTML='';
+  const noneE=document.createElement('button');noneE.className='acc-btn none-btn selected';noneE.textContent='✕';noneE.dataset.val='';
+  noneE.onclick=()=>setAcc('extra','',noneE);eg.appendChild(noneE);
+  EXTRAS.forEach(e=>{
+    const el=document.createElement('button');el.className='acc-btn';el.textContent=e;el.dataset.val=e;
+    el.onclick=()=>setAcc('extra',e,el);eg.appendChild(el);
+  });
+}
+function setAcc(type,val,el){
+  const map={hat:'hatGrid',glasses:'glassesGrid',extra:'extraGrid'};
+  document.querySelectorAll('#'+map[type]+' .acc-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  if(type==='hat')selHat=val;
+  else if(type==='glasses')selGlasses=val;
+  else selExtra=val;
+  updatePreview();
+}
+function updatePreview(){
+  document.getElementById('previewBase').textContent=selBase;
+  document.getElementById('previewHat').textContent=selHat;
+  document.getElementById('previewGlasses').textContent=selGlasses;
+  document.getElementById('previewBeard').textContent=selExtra;
+}
+
+function buildColorGrid(){
+  const cg=document.getElementById('colorGrid');cg.innerHTML='';
+  CAR_COLORS.forEach((c,i)=>{
+    const el=document.createElement('div');el.className='color-option'+(i===0?' selected':'');el.style.background=c;el.style.boxShadow=`0 0 7px ${c}55`;
+    el.onclick=()=>{document.querySelectorAll('.color-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');selColor=c;};
+    cg.appendChild(el);
+  });
+}
+
+function addStarsToSky(){
+  const sky=document.getElementById('skyLayer');if(!sky)return;
+  for(let i=0;i<30;i++){const s=document.createElement('div');s.className='star-s';s.style.cssText=`width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${1.5+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;sky.appendChild(s);}
+}
+function addTrees(){
+  const track=document.getElementById('raceTrack');
+  document.querySelectorAll('.tree-obj').forEach(t=>t.remove());
+  const emojis=['🌲','🌳','🌴','🎋','🌵'];
+  // Top row (above road)
+  for(let p=8;p<=92;p+=12){const t=document.createElement('div');t.className='tree-obj';t.style.cssText=`right:${p}%;top:43%;font-size:1.35rem;filter:drop-shadow(0 0 3px rgba(57,255,20,.22));`;t.textContent=emojis[~~(Math.random()*emojis.length)];track.appendChild(t);}
+  // Bottom row (below road)
+  for(let p=8;p<=92;p+=12){const t=document.createElement('div');t.className='tree-obj';t.style.cssText=`right:${p}%;top:68%;font-size:1.35rem;filter:drop-shadow(0 0 3px rgba(57,255,20,.22));`;t.textContent=emojis[~~(Math.random()*emojis.length)];track.appendChild(t);}
+}
+
+// ====== SCREENS ======
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}
+
+// ====== LOGIN ======
+function switchTab(tab){
+  document.getElementById('loginForm').style.display=tab==='login'?'flex':'none';
+  document.getElementById('registerForm').style.display=tab==='register'?'flex':'none';
+  document.getElementById('tabLogin').classList.toggle('active',tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active',tab==='register');
+}
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('regPass').value;
+  const err=document.getElementById('registerError');
+  if(!name||!email||!pass){err.textContent=t('fillAll');return;}
+  if(pass.length<4){err.textContent=t('shortPass');return;}
+  const users=getUsers();
+  if(users[email]){err.textContent=t('emailTaken');return;}
+  users[email]={name,email,pass};saveUsers(users);err.textContent='';
+  showToast('✅ Account created!');switchTab('login');
+  document.getElementById('loginEmail').value=email;
+}
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginError');
+  const users=getUsers();
+  if(!users[email]||users[email].pass!==pass){err.textContent=t('wrongPass');return;}
+  err.textContent='';currentUser=users[email];setSession(currentUser);
+  enterDashboard();
+}
+function doLogout(){clearSession();currentUser=null;currentFileKey=null;questions=[];showScreen('home');showToast(t('loggedOut'));}
+function handleTeacherBtn(){const s=getSession();if(s){currentUser=s;enterDashboard();}else showScreen('login');}
+
+function enterDashboard(){
+  document.getElementById('teacherNameDisplay').textContent='👨‍🏫 '+currentUser.name;
+  document.getElementById('roomCode').textContent='...';
+  currentFileKey=null;questions=[];
+  renderFileTabs();renderQuestions();
+  showScreen('teacher-setup');
+  socket.emit('createRoom');
+  showToast(t('welcomeBack')+currentUser.name+'!');
+}
+
+// ====== FILE SYSTEM ======
+function openNewFile(){document.getElementById('newFileName').value='';document.getElementById('newFileOverlay').classList.add('show');}
+function closeNewFile(){document.getElementById('newFileOverlay').classList.remove('show');}
+function createFile(){
+  const name=document.getElementById('newFileName').value.trim();
+  if(!name)return;
+  const files=getUserFiles(currentUser.email);
+  if(!files[name])files[name]=[];
+  saveUserFiles(currentUser.email,files);
+  closeNewFile();
+  renderFileTabs();
+  selectFile(name);
+  showToast(t('setCreated'));
+}
+function selectFile(name){
+  const files=getUserFiles(currentUser.email);
+  currentFileKey=name;
+  questions=[...(files[name]||[])];
+  renderFileTabs();renderQuestions();
+}
+function deleteFile(name,e){
+  e.stopPropagation();
+  const files=getUserFiles(currentUser.email);
+  delete files[name];saveUserFiles(currentUser.email,files);
+  if(currentFileKey===name){currentFileKey=null;questions=[];}
+  renderFileTabs();renderQuestions();
+}
+function renderFileTabs(){
+  const wrap=document.getElementById('fileTabs');
+  const files=getUserFiles(currentUser.email);
+  const keys=Object.keys(files);
+  if(!keys.length){wrap.innerHTML=`<div style="color:rgba(255,255,255,.2);font-size:.8rem;">${t('noSets')}</div>`;return;}
+  wrap.innerHTML=keys.map(k=>`
+    <button class="file-tab${k===currentFileKey?' active':''}" onclick="selectFile('${k}')">
+      📁 ${k}
+      <span class="file-tab-del" onclick="deleteFile('${k}',event)">✕</span>
+    </button>`).join('');
+}
+function renderQuestions(){
+  const list=document.getElementById('questionsList');
+  const title=document.getElementById('qlTitle');
+  if(title)title.textContent=`${t('qlTitle')} (${questions.length})`;
+  if(!currentFileKey){list.innerHTML=`<div style="color:rgba(255,255,255,.2);text-align:center;padding:.7rem;font-size:.8rem;">${t('noQs')}</div>`;return;}
+  list.innerHTML=questions.length
+    ?questions.map((q,i)=>`<div class="question-item"><div class="q-text">${i+1}. ${q.q}</div><button class="q-delete" onclick="deleteQ(${i})">🗑️</button></div>`).join('')
+    :`<div style="color:rgba(255,255,255,.2);text-align:center;padding:.7rem;font-size:.8rem;">${t('addQ2')}</div>`;
+}
+
+// ====== QUESTIONS ======
+function openAddQ(){
+  if(!currentFileKey){showToast(t('selectSet'));return;}
+  document.getElementById('addQOverlay').classList.add('show');
+}
+function closeAddQ(){document.getElementById('addQOverlay').classList.remove('show');['qText','ans1','ans2','ans3','ans4'].forEach(id=>document.getElementById(id).value='');}
+function saveQuestion(){
+  const q=document.getElementById('qText').value.trim();
+  const a1=document.getElementById('ans1').value.trim();
+  const a2=document.getElementById('ans2').value.trim();
+  const a3=document.getElementById('ans3').value.trim();
+  const a4=document.getElementById('ans4').value.trim();
+  if(!q||!a1||!a2){showToast(t('addQ2'));return;}
+  questions.push({q,answers:[a1,a2,a3,a4].filter(Boolean),correct:a1});
+  const files=getUserFiles(currentUser.email);
+  files[currentFileKey]=questions;
+  saveUserFiles(currentUser.email,files);
+  renderQuestions();closeAddQ();showToast(t('added'));
+}
+function deleteQ(i){
+  questions.splice(i,1);
+  const files=getUserFiles(currentUser.email);
+  files[currentFileKey]=questions;
+  saveUserFiles(currentUser.email,files);
+  renderQuestions();
+}
+
+// ====== JOIN ======
+function joinGame(){
+  const code=document.getElementById('joinCode').value.trim();
+  const name=document.getElementById('studentName').value.trim();
+  if(!name){showToast(t('enterName'));return;}
+  if(!code){showToast(t('enterCode'));return;}
+  socket.emit('joinRoom',{code,name,base:selBase,hat:selHat,glasses:selGlasses,extra:selExtra,color:selColor});
+}
+function clientAnswer(ans, btn){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInterval);
+  document.querySelectorAll('.answer-btn').forEach(b=>b.disabled=true);
+  socket.emit('submitAnswer',{answer:ans});
+}
+function renderWaitingTeacher(pl){
+  const wp=document.getElementById('waitingPlayers');
+  if(!wp)return;
+  wp.innerHTML=pl.length?pl.map(p=>`<div class="player-chip">${p.base} ${p.name}</div>`).join('')
+    :`<div style="color:rgba(255,255,255,.2);font-size:.8rem;">${t('noStudents')}</div>`;
+}
+function renderWaitingStudent(pl){
+  const wp=document.getElementById('waitingPlayersStudent');
+  if(!wp)return;
+  wp.innerHTML=pl.map(p=>`<div class="player-chip">${p.base} ${p.name}</div>`).join('');
+}
+
+// ====== BUILD CAR HTML ======
+function buildCarHTML(p){
+  const c=p.color||'#00f5ff';
+  return `<div class="car-wrap">
+    <svg class="car-svg" viewBox="0 0 56 30" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="11" width="48" height="13" rx="3" fill="${c}" opacity=".92"/>
+      <rect x="14" y="4" width="26" height="11" rx="3" fill="${c}" opacity=".72"/>
+      <rect x="16" y="5.5" width="10" height="8" rx="1.5" fill="rgba(180,240,255,.52)"/>
+      <rect x="28" y="5.5" width="10" height="8" rx="1.5" fill="rgba(180,240,255,.52)"/>
+      <circle cx="14" cy="24" r="4.8" fill="#1a1a1a"/><circle cx="14" cy="24" r="2.8" fill="#444"/>
+      <circle cx="42" cy="24" r="4.8" fill="#1a1a1a"/><circle cx="42" cy="24" r="2.8" fill="#444"/>
+      <rect x="50" y="13" width="4" height="5" rx="1" fill="rgba(255,230,0,.88)"/>
+      <rect x="6" y="23" width="44" height="2" rx="1" fill="${c}" opacity=".28"/>
+    </svg>
+    <div class="driver-face">
+      ${p.hat?`<span class="driver-hat">${p.hat}</span>`:''}
+      <span class="driver-base">${p.base}</span>
+      ${p.glasses?`<span class="driver-glasses">${p.glasses}</span>`:''}
+    </div>
+    <div class="exhaust"><div class="exhaust-puff"></div><div class="exhaust-puff"></div><div class="exhaust-puff"></div></div>
+  </div>`;
+}
+
+// ====== START GAME ======
+function startGame(){
+  if(!questions.length){showToast(t('addQ2'));return;}
+  socket.emit('updateQuestions', questions);
+  socket.emit('startGame');
+}
+
+// ====== RACE TRACK ======
+function buildRaceTrack(){
+  const track=document.getElementById('raceTrack');
+  document.querySelectorAll('.racer').forEach(r=>r.remove());
+  const trackH=track.offsetHeight||200;
+  const roadTop=trackH*0.47;
+  const roadH=trackH*0.20;
+  const laneH=roadH/(players.length||1);
+  racerPositions=players.map(()=>5);
+  racerSpeeds=players.map(()=>BASE_SPEED);
+
+  players.forEach((p,i)=>{
+    const racer=document.createElement('div');
+    racer.className='racer';racer.id='racer-'+i;
+    racer.innerHTML=buildCarHTML(p)+`<div class="racer-label" style="color:${p.color};border-color:${p.color}33">${p.name}</div>`;
+    const yOff=roadTop+laneH*i+laneH/2-20;
+    racer.style.top=yOff+'px';
+    racer.style.left='5%';
+    racer.style.transition='left .7s cubic-bezier(.25,.46,.45,.94)';
+    track.appendChild(racer);
+  });
+}
+
+// ====== CONTINUOUS MOVEMENT ======
+function startContinuousMovement(){
+  clearInterval(racerMoveInterval);
+  racerMoveInterval=setInterval(()=>{
+    players.forEach((p,i)=>{
+      if(!p.finished){
+        racerPositions[i]=Math.min(100,racerPositions[i]+racerSpeeds[i]);
+        const racer=document.getElementById('racer-'+i);
+        if(racer){const pct=5+(racerPositions[i]/100)*78;racer.style.left=pct+'%';}
+        if(racerPositions[i]>=100)p.finished=true;
+      }
+    });
+  },TICK_MS);
+}
+function stopContinuousMovement(){clearInterval(racerMoveInterval);}
+
+// ====== QUESTIONS ======
+function showQuestion(){
+  if(currentQ>=questions.length){stopContinuousMovement();endGame();return;}
+  answered=false;
+  const q=questions[currentQ];
+  const ctr=t('qCounterT').replace('{n}',currentQ+1).replace('{t}',questions.length);
+  document.getElementById('qCounter').textContent=ctr;
+  document.getElementById('progressBar').style.width=(currentQ/questions.length*100)+'%';
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('feedbackMsg').textContent='';
+  const shuffled=[...q.answers].sort(()=>Math.random()-.5);
+  const grid=document.getElementById('answersGrid');grid.innerHTML='';
+  shuffled.forEach(ans=>{
+    const btn=document.createElement('button');btn.className='answer-btn';btn.textContent=ans;
+    btn.onclick=()=>handleAnswer(ans,q.correct,btn);
+    grid.appendChild(btn);
+  });
+  startTimer(15);
+}
+
+function resetGame(){players=[];myPlayer=null;currentQ=0;answered=false;showScreen('home');}
+function startTimer(sec){
+  const bar=document.getElementById('timerBar');
+  bar.style.transition='none';bar.style.width='100%';
+  let rem=sec;clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{rem--;bar.style.transition='width 1s linear';bar.style.width=(rem/sec*100)+'%';if(rem<=0)clearInterval(timerInterval);},1000);
+}
+function launchConfetti(){const c=['#00f5ff','#39ff14','#ff2d9b','#ffe600','#ff6b00','#bf5fff'];for(let i=0;i<80;i++){setTimeout(()=>{const el=document.createElement('div');el.className='confetti-piece';el.style.left=Math.random()*100+'vw';el.style.background=c[~~(Math.random()*c.length)];el.style.animationDuration=(1.5+Math.random()*2)+'s';document.body.appendChild(el);setTimeout(()=>el.remove(),4000);},i*50);}}
+
+init();
+</script>
+</body>
+</html>
